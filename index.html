@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Calculadora de Folga</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" type="text/css" href="style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <h1>Calendário de Folgas</h1>
+      <div class="input-group">
+        <label for="data-consulta">Escolha um domingo:</label>
+        <input type="date" id="data-consulta" />
+      </div>
+
+      <button onclick="verificarFolga()">Verificar Dia</button>
+
+      <div id="resultado" class="result"></div>
+    </div>
+    <script src="script.js"></script>
+  </body>
+</html>
