@@ -1,33 +1,59 @@
+
 function verificarFolga() {
   const inputData = document.getElementById("data-consulta").value;
-  const divResultado = document.getElementById("resultado");
 
   if (!inputData) {
     exibirResultado("Por favor, selecione uma data!", "erro");
     return;
   }
 
-  // Data selecionada pelo usuário (ajustando fuso horário local)
+  // Data selecionada pelo usuário
   const partes = inputData.split("-");
-  const dataConsulta = new Date(partes[0], partes[1] - 1, partes[2]);
+  const dataConsulta = new Date(
+    Number(partes[0]),
+    Number(partes[1]) - 1,
+    Number(partes[2])
+  );
 
-  // Verifica se é domingo (0 = Domingo em JavaScript)
-  if (dataConsulta.getDay() !== 0) {
-    exibirResultado("A data selecionada não é um domingo!", "erro");
-    return;
-  }
+  // Data de referência: domingo 06/12/2026
+  const dataReferencia = new Date(2026, 11, 6);
 
-  // Data de referência: 21/06/2026
-  const dataReferencia = new Date(2026, 5, 21);
-
-  // Calcula a diferença em milissegundos e transforma em dias
+  // Calcula a diferença em dias
   const diferencaTempo = dataConsulta.getTime() - dataReferencia.getTime();
-  const diferencaDias = Math.round(diferencaTempo / (1000 * 60 * 60 * 24));
+  const diferencaDias = Math.round(
+    diferencaTempo / (1000 * 60 * 60 * 24)
+  );
 
-  // Aplica a lógica do resto da divisão por 14 dias
-  // O uso de (diferencaDias % 14 + 14) % 14 garante que funcione mesmo para datas passadas
-  if (((diferencaDias % 14) + 14) % 14 === 0) {
-    exibirResultado("Você TERÁ FOLGA neste dia!", "folga");
+  // Identifica o domingo de referência da semana consultada
+  const diaDaSemana = dataConsulta.getDay();
+
+  // Encontra o domingo da semana da data consultada
+  const domingoDaSemana = new Date(dataConsulta);
+  domingoDaSemana.setDate(dataConsulta.getDate() - diaDaSemana);
+
+  // Diferença entre o domingo da semana e a referência
+  const diferencaDomingos = Math.round(
+    (domingoDaSemana.getTime() - dataReferencia.getTime()) /
+    (1000 * 60 * 60 * 24)
+  );
+
+  // Verifica se o domingo daquela semana é de folga
+  const domingoDeFolga =
+    ((diferencaDomingos % 14) + 14) % 14 === 0;
+
+  // Verifica as folgas
+  if (diaDaSemana === 2) {
+    // Terça-feira: sempre folga
+    exibirResultado("Você TERÁ FOLGA neste dia! (Terça-feira)", "folga");
+
+  } else if (diaDaSemana === 4 && !domingoDeFolga) {
+    // Quinta-feira: folga quando não há domingo de folga
+    exibirResultado("Você TERÁ FOLGA neste dia! (Quinta-feira)", "folga");
+
+  } else if (diaDaSemana === 0 && domingoDeFolga) {
+    // Domingo: folga a cada 14 dias
+    exibirResultado("Você TERÁ FOLGA neste dia! (Domingo)", "folga");
+
   } else {
     exibirResultado("Você TRABALHARÁ neste dia.", "trabalho");
   }
